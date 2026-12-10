@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kawaii Tech Skills Memory Game ✨</title>
+  <!-- Google Fonts for a cute, rounded, friendly aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <!-- Tone.js for cute synthesized sound effects (no external audio URLs needed) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <style>
+    /* ==========================================================================
+       CSS Variables & Pastel Kawaii Theme Palette
+       ========================================================================== */
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fff0f6 0%, #f3f0ff 50%, #e7f5ff 100%);
+      --surface: #ffffff;
+      --primary-pink: #ff85a2;
+      --primary-pink-dark: #f06595;
+      --secondary-lavender: #b197fc;
+      --accent-mint: #63e6be;
+      --accent-yellow: #ffd43b;
+      --text-main: #4a3f55;
+      --text-muted: #7c6f89;
+      --card-shadow: 0 10px 25px rgba(255, 133, 162, 0.22);
+      --border-soft: 3px solid #ffe3ec;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 1rem 3rem;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .badge-title {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* ==========================================================================
+       Quiz Concept #3: CSS Animation (`animation: move 2s ease-in-out infinite alternate;`)
+       Applied to the cute floating mascot badge in the header!
+       ========================================================================== */
+    @keyframes move {
+      0% {
+        transform: translateY(0px) rotate(-4deg);
+      }
+      100% {
+        transform: translateY(-10px) rotate(4deg);
+      }
+    }
+
+    .mascot-float {
+      display: inline-block;
+      font-size: 2.6rem;
+      animation: move 2s ease-in-out infinite alternate;
+      filter: drop-shadow(0 6px 8px rgba(255, 133, 162, 0.35));
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       Layout Container
+       ========================================================================== */
+    .app-container {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* ==========================================================================
+       Header & Stats Dashboard
+       ========================================================================== */
+    header {
+      background: var(--surface);
+      border: var(--border-soft);
+      border-radius: 28px;
+      padding: 1.5rem 2rem;
+      text-align: center;
+      box-shadow: var(--card-shadow);
+      position: relative;
+    }
+
+    .header-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      color: var(--primary-pink-dark);
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      margin-top: 0.35rem;
+    }
+
+    /* Stats Pills */
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-top: 1.25rem;
+    }
+
+    .stat-pill {
+      background: #fff5f8;
+      border: 2px solid #ffdeeb;
+      border-radius: 999px;
+      padding: 0.5rem 1.2rem;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 4px 10px rgba(255, 133, 162, 0.12);
+    }
+
+    .stat-pill span.value {
+      color: var(--primary-pink-dark);
+      font-size: 1.1rem;
+    }
+
+    /* Cute Bubbly Buttons */
+    .btn-kawaii {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      background: linear-gradient(180deg, #ff9ebb 0%, #ff759f 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 0.65rem 1.4rem;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #d64576, 0 8px 16px rgba(255, 117, 159, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-kawaii:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #d64576, 0 10px 20px rgba(255, 117, 159, 0.45);
+    }
+
+    .btn-kawaii:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #d64576;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #c3aefb 0%, #9775fa 100%);
+      box-shadow: 0 5px 0 #7048e8, 0 8px 16px rgba(151, 117, 250, 0.3);
+    }
+
+    .btn-secondary:hover {
+      box-shadow: 0 7px 0 #7048e8, 0 10px 20px rgba(151, 117, 250, 0.4);
+    }
+
+    .btn-secondary:active {
+      box-shadow: 0 2px 0 #7048e8;
+    }
+
+    /* ==========================================================================
+       Quiz Concept #2: CSS ID Selector (`#game-board`) & Class Selector (`.card`)
+       ========================================================================== */
+    #game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      perspective: 1000px;
+      width: 100%;
+    }
+
+    @media (max-width: 600px) {
+      #game-board {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
+      }
+    }
+
+    /* `.card` class selector used for every memory card element */
+    .card {
+      aspect-ratio: 3 / 3.4;
+      position: relative;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+    }
+
+    .card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card.matched {
+      transform: rotateY(180deg) scale(1.03);
+      cursor: default;
+    }
+
+    .card.matched .card-front {
+      border-color: var(--accent-mint);
+      background: linear-gradient(145deg, #ffffff 0%, #e6fcf5 100%);
+      box-shadow: 0 8px 20px rgba(99, 230, 190, 0.4);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem;
+      text-align: center;
+      box-shadow: 0 8px 18px rgba(74, 63, 85, 0.08);
+      border: 3px solid #ffffff;
+    }
+
+    /* Card Back (Hidden State) */
+    .card-back {
+      background: repeating-linear-gradient(
+        45deg,
+        #ffdeeb,
+        #ffdeeb 12px,
+        #fcc2d7 12px,
+        #fcc2d7 24px
+      );
+      border: 4px solid #ffffff;
+    }
+
+    .card-back-inner {
+      background: #ffffff;
+      width: 62%;
+      height: 62%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      box-shadow: 0 4px 10px rgba(240, 101, 149, 0.25);
+    }
+
+    /* Card Front (Revealed Skill State) */
+    .card-front {
+      background: #ffffff;
+      border: 3px solid #f3d9fa;
+      transform: rotateY(180deg);
+      gap: 0.3rem;
+    }
+
+    .skill-icon {
+      font-size: clamp(1.8rem, 4vw, 2.4rem);
+      line-height: 1;
+    }
+
+    .skill-name {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+      color: var(--text-main);
+    }
+
+    .skill-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: #f3f0ff;
+      color: #7950f2;
+    }
+
+    .skill-xp {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #e67700;
+      background: #fff9db;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       Two-Column Info & Leaderboard Section
+       ========================================================================== */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-box {
+      background: var(--surface);
+      border: var(--border-soft);
+      border-radius: 26px;
+      padding: 1.5rem;
+      box-shadow: var(--card-shadow);
+    }
+
+    .panel-box h2 {
+      font-size: 1.3rem;
+      color: var(--primary-pink-dark);
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Styling for Quiz Concept #1: Nested Unordered List */
+    .nested-rules-list {
+      list-style-type: "🌸 ";
+      padding-left: 1.4rem;
+      line-height: 1.65;
+      font-size: 0.95rem;
+    }
+
+    .nested-rules-list > li {
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .nested-rules-list ul {
+      list-style-type: "✨ ";
+      padding-left: 1.4rem;
+      margin-top: 0.25rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Score Submission Form & Leaderboard */
+    .score-form {
+      display: flex;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .score-form input {
+      flex: 1;
+      min-width: 160px;
+      padding: 0.65rem 1rem;
+      border-radius: 999px;
+      border: 2px solid #ffdeeb;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .score-form input:focus {
+      border-color: var(--primary-pink);
+    }
+
+    .leaderboard-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 185px;
+      overflow-y: auto;
+    }
+
+    .leaderboard-item {
+      background: #fff9fc;
+      border: 2px solid #ffe3ec;
+      border-radius: 16px;
+      padding: 0.55rem 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .toast-banner {
+      background: #e6fcf5;
+      border: 2px solid #63e6be;
+      color: #087f5b;
+      padding: 0.6rem 1rem;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 0.85rem;
+      display: none;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       Victory Modal Overlay (Replaces alert() cleanly)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 63, 85, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border: 4px solid #ffdeeb;
+      border-radius: 30px;
+      padding: 2rem;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18);
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ==========================================================================
+       Quiz Concept #2: CSS ID Selector (`#contacts`) for Footer
+       ========================================================================== */
+    #contacts {
+      text-align: center;
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.75);
+      padding: 0.85rem 1.5rem;
+      border-radius: 999px;
+      border: 2px solid #ffe3ec;
+    }
+
+    #contacts a {
+      color: var(--primary-pink-dark);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    #contacts a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Header Section -->
+    <header>
+      <div class="header-title-row">
+        <!-- Uses CSS animation: move 2s ease-in-out infinite alternate; -->
+        <span class="mascot-float" aria-hidden="true">🐱💻</span>
+        <h1>Kawaii Tech Memory Match</h1>
+        <span class="mascot-float" aria-hidden="true">✨</span>
+      </div>
+      <p class="subtitle">Flip &amp; match programming skill cards to collect Experience Points (XP)!</p>
+
+      <div class="stats-bar">
+        <div class="stat-pill">⭐ Total XP: <span class="value" id="xp-display">0</span></div>
+        <div class="stat-pill">🐾 Moves: <span class="value" id="moves-display">0</span></div>
+        <div class="stat-pill">💖 Matches: <span class="value" id="matches-display">0 / 6</span></div>
+        <button type="button" class="btn-kawaii" id="restart-btn">🔄 New Game</button>
+        <button type="button" class="btn-kawaii btn-secondary" id="sound-btn">🔊 Sound: ON</button>
+      </div>
+    </header>
+
+    <!-- Memory Card Grid (#game-board ID selector) -->
+    <main>
+      <div id="game-board" aria-label="Memory Game Board"></div>
+    </main>
+
+    <!-- Lower Info & Scoreboard Grid -->
+    <section class="bottom-grid">
+      <!-- Quiz Concept #1: Nested Unordered List (<ul><li>...<ul><li>...</li></ul></li></ul>) -->
+      <div class="panel-box">
+        <h2>📖 Game Guide &amp; Skill XP</h2>
+        <ul class="nested-rules-list">
+          <li>Programming technologies
+            <ul>
+              <li>HTML (+40 XP) &amp; CSS (+50 XP)</li>
+              <li>JavaScript (+60 XP) &amp; GitHub Pages (+70 XP)</li>
+              <li>DOM Events (+55 XP) &amp; Keyframes (+45 XP)</li>
+            </ul>
+          </li>
+          <li>How to play
+            <ul>
+              <li>Tap two cards to flip and reveal their skill</li>
+              <li>Match all 6 pairs in the fewest moves!</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Quiz Concept #4: Form using event.preventDefault() -->
+      <div class="panel-box">
+        <h2>🏆 Save Your High Score</h2>
+        <div id="form-feedback" class="toast-banner"></div>
+        <form id="score-form" class="score-form">
+          <input
+            type="text"
+            id="player-name"
+            placeholder="Enter GitHub username (e.g. JohnDoe-1)"
+            maxlength="24"
+            required
+          >
+          <button type="submit" class="btn-kawaii">💾 Save XP</button>
+        </form>
+        <ul id="leaderboard-list" class="leaderboard-list"></ul>
+      </div>
+    </section>
+
+    <!-- Quiz Concept #2: #contacts ID selector -->
+    <footer id="contacts">
+      Hosted on GitHub Pages • Built with HTML, CSS &amp; JavaScript by <strong>JohnDoe-1</strong>
+    </footer>
+  </div>
+
+  <!-- Custom Victory Modal -->
+  <div id="victory-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="font-size: 3.5rem; margin-bottom: 0.5rem;" class="mascot-float">🎉🏆🎉</div>
+      <h2 style="font-size: 1.75rem; color: var(--primary-pink-dark); margin-bottom: 0.5rem;">
+        Purr-fect Victory!
+      </h2>
+      <p id="victory-summary" style="color: var(--text-muted); font-weight: 700; margin-bottom: 1.4rem;">
+        You matched all skills!
+      </p>
+      <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+        <button type="button" class="btn-kawaii" id="modal-play-again">🐾 Play Again</button>
+        <button type="button" class="btn-kawaii btn-secondary" id="modal-close">✨ Save Score</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       Quiz Concept #5: Array of Objects Data Structure for Skills
+       Each skill stores name, status, xp, plus a cute icon for the card face.
+       ========================================================================== */
+    const skills = [
+      { name: "HTML", status: "Completed", xp: 40, icon: "🌐" },
+      { name: "CSS", status: "Learning", xp: 50, icon: "🎨" },
+      { name: "JavaScript", status: "Completed", xp: 60, icon: "⚡" },
+      { name: "GitHub", status: "Completed", xp: 70, icon: "🐙" },
+      { name: "Keyframes", status: "Learning", xp: 45, icon: "✨" },
+      { name: "DOM Events", status: "Completed", xp: 55, icon: "🖱️" }
+    ];
+
+    // Game State Variables
+    let deck = [];
+    let flippedCards = [];
+    let matchedCount = 0;
+    let moves = 0;
+    let totalXP = 0;
+    let lockBoard = false;
+    let soundEnabled = true;
+
+    // DOM Element References
+    const gameBoard = document.getElementById("game-board");
+    const xpDisplay = document.getElementById("xp-display");
+    const movesDisplay = document.getElementById("moves-display");
+    const matchesDisplay = document.getElementById("matches-display");
+    const restartBtn = document.getElementById("restart-btn");
+    const soundBtn = document.getElementById("sound-btn");
+    const scoreForm = document.getElementById("score-form");
+    const playerNameInput = document.getElementById("player-name");
+    const leaderboardList = document.getElementById("leaderboard-list");
+    const formFeedback = document.getElementById("form-feedback");
+    const victoryModal = document.getElementById("victory-modal");
+    const victorySummary = document.getElementById("victory-summary");
+    const modalPlayAgain = document.getElementById("modal-play-again");
+    const modalClose = document.getElementById("modal-close");
+
+    // Default Leaderboard Data (Persisted in localStorage)
+    const defaultScores = [
+      { player: "JohnDoe-1", xp: 320, moves: 8 },
+      { player: "CodeKitten", xp: 320, moves: 10 }
+    ];
+
+    /* ==========================================================================
+       Synthesized Cute Sound Effects using Tone.js (No external audio files)
+       ========================================================================== */
+    function playSound(type) {
+      if (!soundEnabled || typeof Tone === "undefined") return;
+      try {
+        if (Tone.context.state !== "running") {
+          Tone.start();
+        }
+        const synth = new Tone.Synth({
+          oscillator: { type: "triangle" },
+          envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.2 }
+        }).toDestination();
+
+        const now = Tone.now();
+        if (type === "flip") {
+          synth.triggerAttackRelease("C5", "32n", now);
+        } else if (type === "match") {
+          synth.triggerAttackRelease("E5", "16n", now);
+          synth.triggerAttackRelease("G5", "16n", now + 0.09);
+          synth.triggerAttackRelease("C6", "8n", now + 0.18);
+        } else if (type === "win") {
+          synth.triggerAttackRelease("C5", "16n", now);
+          synth.triggerAttackRelease("E5", "16n", now + 0.1);
+          synth.triggerAttackRelease("G5", "16n", now + 0.2);
+          synth.triggerAttackRelease("C6", "4n", now + 0.3);
+        }
+      } catch (err) {
+        // Gracefully ignore audio errors on restricted browsers
+      }
+    }
+
+    /* ==========================================================================
+       Fisher-Yates Shuffle Algorithm
+       ========================================================================== */
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* ==========================================================================
+       Initialize & Render the Memory Board
+       ========================================================================== */
+    function initGame() {
+      // Reset state
+      flippedCards = [];
+      matchedCount = 0;
+      moves = 0;
+      totalXP = 0;
+      lockBoard = false;
+      updateStatsUI();
+      victoryModal.classList.remove("active");
+
+      // Duplicate skills array to form matching pairs and shuffle
+      deck = shuffleArray([...skills, ...skills]);
+
+      // Clear existing board
+      gameBoard.innerHTML = "";
+
+      // Create card DOM nodes using `.card` class selector
+      deck.forEach((skill, index) => {
+        const card = document.createElement("div");
+        card.classList.add("card");
+        card.dataset.name = skill.name;
+        card.dataset.xp = skill.xp;
+        card.dataset.index = index;
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", "Memory card");
+
+        card.innerHTML = `
+          <div class="card-face card-back">
+            <div class="card-back-inner">🐾</div>
+          </div>
+          <div class="card-face card-front">
+            <div class="skill-icon">${skill.icon}</div>
+            <div class="skill-name">${skill.name}</div>
+            <div class="skill-badge">${skill.status}</div>
+            <div class="skill-xp">+${skill.xp} XP</div>
+          </div>
+        `;
+
+        card.addEventListener("click", () => handleCardFlip(card));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleCardFlip(card);
+          }
+        });
+
+        gameBoard.appendChild(card);
+      });
+    }
+
+    /* ==========================================================================
+       Card Flip & Match Evaluation Logic
+       ========================================================================== */
+    function handleCardFlip(card) {
+      if (lockBoard) return;
+      if (card.classList.contains("flipped") || card.classList.contains("matched")) return;
+
+      playSound("flip");
+      card.classList.add("flipped");
+      flippedCards.push(card);
+
+      if (flippedCards.length === 2) {
+        moves++;
+        updateStatsUI();
+        checkForMatch();
+      }
+    }
+
+    function checkForMatch() {
+      const [firstCard, secondCard] = flippedCards;
+      const isMatch = firstCard.dataset.name === secondCard.dataset.name;
+
+      if (isMatch) {
+        firstCard.classList.add("matched");
+        secondCard.classList.add("matched");
+        matchedCount++;
+        totalXP += Number(firstCard.dataset.xp);
+        flippedCards = [];
+        playSound("match");
+        updateStatsUI();
+
+        if (matchedCount === skills.length) {
+          setTimeout(() => {
+            playSound("win");
+            victorySummary.textContent = `You earned ${totalXP} XP in ${moves} moves! Save your score below.`;
+            victoryModal.classList.add("active");
+          }, 450);
+        }
+      } else {
+        lockBoard = true;
+        setTimeout(() => {
+          firstCard.classList.remove("flipped");
+          secondCard.classList.remove("flipped");
+          flippedCards = [];
+          lockBoard = false;
+        }, 850);
+      }
+    }
+
+    function updateStatsUI() {
+      xpDisplay.textContent = totalXP;
+      movesDisplay.textContent = moves;
+      matchesDisplay.textContent = `${matchedCount} / ${skills.length}`;
+    }
+
+    /* ==========================================================================
+       Leaderboard & Quiz Concept #4: Form Submission with event.preventDefault()
+       ========================================================================== */
+    function getScores() {
+      try {
+        const saved = localStorage.getItem("kawaii_tech_memory_scores");
+        return saved ? JSON.parse(saved) : defaultScores;
+      } catch (e) {
+        return defaultScores;
+      }
+    }
+
+    function renderLeaderboard() {
+      const scores = getScores();
+      scores.sort((a, b) => b.xp - a.xp || a.moves - b.moves);
+      leaderboardList.innerHTML = scores
+        .slice(0, 5)
+        .map(
+          (entry, idx) => `
+          <li class="leaderboard-item">
+            <span>${idx === 0 ? "👑" : "🌸"} ${escapeHTML(entry.player)}</span>
+            <span>⭐ ${entry.xp} XP • 🐾 ${entry.moves} moves</span>
+          </li>
+        `
+        )
+        .join("");
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Prevent default form submission and stop the page from reloading
+    scoreForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const rawName = playerNameInput.value.trim();
+      if (!rawName) return;
+
+      const scores = getScores();
+      scores.push({
+        player: rawName,
+        xp: totalXP,
+        moves: moves
+      });
+
+      try {
+        localStorage.setItem("kawaii_tech_memory_scores", JSON.stringify(scores));
+      } catch (e) {
+        // Ignore storage quota issues
+      }
+
+      renderLeaderboard();
+      playerNameInput.value = "";
+
+      formFeedback.textContent = `✨ Saved ${rawName}'s score (${totalXP} XP) without reloading!`;
+      formFeedback.style.display = "block";
+      setTimeout(() => {
+        formFeedback.style.display = "none";
+      }, 3500);
+    });
+
+    /* ==========================================================================
+       Control Button Event Listeners
+       ========================================================================== */
+    restartBtn.addEventListener("click", initGame);
+    modalPlayAgain.addEventListener("click", initGame);
+    modalClose.addEventListener("click", () => {
+      victoryModal.classList.remove("active");
+      playerNameInput.focus();
+    });
+
+    soundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+    });
+
+    // Start game and load leaderboard on window load
+    window.addEventListener("DOMContentLoaded", () => {
+      renderLeaderboard();
+      initGame();
+    });
+  </script>
+</body>
+</html>
