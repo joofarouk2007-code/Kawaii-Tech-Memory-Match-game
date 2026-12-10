@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kawaii Tech Memory Match</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700&display=swap');
+
+    :root {
+      --bg-gradient: linear-gradient(135deg, #ffeef8 0%, #f3e8ff 50%, #e0f2fe 100%);
+      --card-back: linear-gradient(135deg, #ff8fab, #c084fc);
+      --card-front: #ffffff;
+      --primary: #ec4899;
+      --secondary: #8b5cf6;
+      --accent: #10b981;
+      --text: #4a3b5c;
+      --shadow: 0 8px 20px rgba(236, 72, 153, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 20px 35px;
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      border: 3px solid #fbcfe8;
+      max-width: 750px;
+      width: 100%;
+    }
+
+    .mascot-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 8px;
+    }
+
+    /* Keyframe animation matching the quiz specification */
+    @keyframes move {
+      0% {
+        transform: translateY(0px) rotate(-4deg);
+      }
+      100% {
+        transform: translateY(-10px) rotate(4deg);
+      }
+    }
+
+    .element {
+      font-size: 2.5rem;
+      display: inline-block;
+      animation: move 2s ease-in-out infinite alternate;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      font-size: 1rem;
+      color: #6b5b7b;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      margin: 15px 0 22px;
+      background: #ffffff;
+      padding: 12px 24px;
+      border-radius: 50px;
+      box-shadow: var(--shadow);
+      border: 2px solid #f5d0fe;
+    }
+
+    .stat-badge {
+      background: #fdf2f8;
+      color: var(--primary);
+      padding: 8px 16px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 1.5px solid #fbcfe8;
+    }
+
+    .stat-badge.xp {
+      background: #f5f3ff;
+      color: var(--secondary);
+      border-color: #ddd6fe;
+    }
+
+    button {
+      font-family: 'Fredoka', sans-serif;
+      background: linear-gradient(135deg, #f472b6, #a855f7);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
+    }
+
+    button:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.4);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    /* ID selector for the game board */
+    #game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      max-width: 620px;
+      width: 100%;
+      margin-bottom: 28px;
+      perspective: 1000px;
+    }
+
+    /* Class selector .card used across multiple elements */
+    .card {
+      aspect-ratio: 1 / 1.05;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      cursor: pointer;
+    }
+
+    .card.flipped,
+    .card.matched {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      text-align: center;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+      border: 3px solid #ffffff;
+    }
+
+    .card-back {
+      background: var(--card-back);
+      color: white;
+      font-size: 2rem;
+    }
+
+    .card-back span {
+      font-size: 0.75rem;
+      margin-top: 4px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      opacity: 0.9;
+    }
+
+    .card-front {
+      background: var(--card-front);
+      transform: rotateY(180deg);
+      border-color: #fbcfe8;
+    }
+
+    .card.matched .card-front {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+
+    .skill-icon {
+      font-size: 2rem;
+      margin-bottom: 4px;
+    }
+
+    .skill-name {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .skill-meta {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      margin-top: 4px;
+      background: #fdf2f8;
+      color: var(--primary);
+    }
+
+    .card.matched .skill-meta {
+      background: #d1fae5;
+      color: #059669;
+    }
+
+    .info-panels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 750px;
+      width: 100%;
+      margin-bottom: 24px;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 24px;
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      border: 2.5px solid #fbcfe8;
+    }
+
+    .panel h2 {
+      font-size: 1.2rem;
+      color: var(--secondary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Nested Unordered List Styling */
+    .guide-list {
+      padding-left: 20px;
+      line-height: 1.6;
+      font-size: 0.92rem;
+    }
+
+    .guide-list ul {
+      padding-left: 20px;
+      margin-top: 4px;
+      margin-bottom: 8px;
+      list-style-type: circle;
+      color: #6b5b7b;
+    }
+
+    /* Form Styling */
+    #score-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #score-form input {
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 2px solid #f5d0fe;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    #score-form input:focus {
+      border-color: var(--primary);
+    }
+
+    #leaderboard {
+      margin-top: 12px;
+      list-style: none;
+      font-size: 0.9rem;
+    }
+
+    #leaderboard li {
+      background: #faf5ff;
+      padding: 7px 12px;
+      border-radius: 12px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      border: 1px solid #e9d5ff;
+    }
+
+    .win-banner {
+      display: none;
+      background: linear-gradient(135deg, #fce7f3, #ede9fe);
+      border: 3px solid #f472b6;
+      border-radius: 24px;
+      padding: 16px 24px;
+      text-align: center;
+      margin-bottom: 20px;
+      max-width: 620px;
+      width: 100%;
+      box-shadow: var(--shadow);
+    }
+
+    .win-banner.show {
+      display: block;
+      animation: popIn 0.4s ease;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ID selector #contacts */
+    #contacts {
+      text-align: center;
+      font-size: 0.88rem;
+      color: #6b5b7b;
+      background: rgba(255, 255, 255, 0.75);
+      padding: 14px 28px;
+      border-radius: 20px;
+      border: 2px solid #e9d5ff;
+      max-width: 750px;
+      width: 100%;
+    }
+
+    #contacts a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    @media (max-width: 600px) {
+      #game-board {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .info-panels {
+        grid-template-columns: 1fr;
+      }
+      header h1 {
+        font-size: 1.55rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="mascot-row">
+      <span class="element">✨</span>
+      <span class="element">🐱💻</span>
+      <span class="element">🌸</span>
+    </div>
+    <h1>Kawaii Tech Memory Match</h1>
+    <p>Flip the cute skill cards, match pairs, and collect coding XP!</p>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat-badge">Moves: <span id="moves-count">0</span></div>
+    <div class="stat-badge">Matches: <span id="matches-count">0</span> / 6</div>
+    <div class="stat-badge xp">Total XP: <span id="xp-count">0</span> XP</div>
+    <button id="restart-btn" type="button">🔄 New Game</button>
+  </div>
+
+  <div id="win-banner" class="win-banner">
+    <h3>🎉 Yay! You matched all programming skills! 🎉</h3>
+    <p id="win-summary">You earned 330 XP! Save your score below without reloading the page.</p>
+  </div>
+
+  <main id="game-board"></main>
+
+  <section class="info-panels">
+    <div class="panel">
+      <h2>📚 Game Guide &amp; Skill XP</h2>
+      <!-- Nested unordered list matching the quiz structure -->
+      <ul class="guide-list">
+        <li>Programming technologies
+          <ul>
+            <li>HTML &amp; CSS (40–50 XP)</li>
+            <li>JavaScript &amp; Git (60–70 XP)</li>
+            <li>Python &amp; React (55–65 XP)</li>
+          </ul>
+        </li>
+        <li>How to play
+          <ul>
+            <li>Click any two cards to flip them</li>
+            <li>Match identical skills to earn XP</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>🏆 Save Your High Score</h2>
+      <form id="score-form">
+        <input type="text" id="player-name" placeholder="Enter your GitHub username (e.g. JohnDoe-1)" required />
+        <button type="submit">💖 Save Score</button>
+      </form>
+      <ul id="leaderboard"></ul>
+    </div>
+  </section>
+
+  <footer id="contacts">
+    Ready for GitHub Pages (e.g., <strong>johndoe-1.github.io</strong>) • Built with HTML, CSS &amp; JavaScript ✨
+  </footer>
+
+  <script>
+    // Array of objects storing skill name, status, and experience points (XP)
+    const skills = [
+      { name: "HTML", status: "Completed", xp: 40, icon: "🎀" },
+      { name: "CSS", status: "Learning", xp: 50, icon: "🎨" },
+      { name: "JavaScript", status: "Learning", xp: 60, icon: "⚡" },
+      { name: "Git & GitHub", status: "Completed", xp: 70, icon: "🐙" },
+      { name: "Python", status: "Completed", xp: 55, icon: "🐍" },
+      { name: "React", status: "Learning", xp: 65, icon: "⚛️" }
+    ];
+
+    const gameBoard = document.getElementById("game-board");
+    const movesDisplay = document.getElementById("moves-count");
+    const matchesDisplay = document.getElementById("matches-count");
+    const xpDisplay = document.getElementById("xp-count");
+    const restartBtn = document.getElementById("restart-btn");
+    const winBanner = document.getElementById("win-banner");
+    const winSummary = document.getElementById("win-summary");
+    const scoreForm = document.getElementById("score-form");
+    const playerNameInput = document.getElementById("player-name");
+    const leaderboard = document.getElementById("leaderboard");
+
+    let flippedCards = [];
+    let lockBoard = false;
+    let moves = 0;
+    let matches = 0;
+    let totalXP = 0;
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function initGame() {
+      gameBoard.innerHTML = "";
+      flippedCards = [];
+      lockBoard = false;
+      moves = 0;
+      matches = 0;
+      totalXP = 0;
+
+      movesDisplay.textContent = moves;
+      matchesDisplay.textContent = matches;
+      xpDisplay.textContent = totalXP;
+      winBanner.classList.remove("show");
+
+      const deck = shuffle([...skills, ...skills]);
+
+      deck.forEach((skill) => {
+        const card = document.createElement("div");
+        card.classList.add("card");
+        card.dataset.name = skill.name;
+        card.dataset.xp = skill.xp;
+
+        card.innerHTML = `
+          <div class="card-face card-back">
+            🐾
+            <span>CODE</span>
+          </div>
+          <div class="card-face card-front">
+            <div class="skill-icon">${skill.icon}</div>
+            <div class="skill-name">${skill.name}</div>
+            <div class="skill-meta">${skill.status} • +${skill.xp} XP</div>
+          </div>
+        `;
+
+        card.addEventListener("click", () => flipCard(card));
+        gameBoard.appendChild(card);
+      });
+    }
+
+    function flipCard(card) {
+      if (lockBoard || card.classList.contains("flipped") || card.classList.contains("matched")) {
+        return;
+      }
+
+      card.classList.add("flipped");
+      flippedCards.push(card);
+
+      if (flippedCards.length === 2) {
+        moves++;
+        movesDisplay.textContent = moves;
+        checkForMatch();
+      }
+    }
+
+    function checkForMatch() {
+      const [firstCard, secondCard] = flippedCards;
+      const isMatch = firstCard.dataset.name === secondCard.dataset.name;
+
+      if (isMatch) {
+        firstCard.classList.add("matched");
+        secondCard.classList.add("matched");
+        matches++;
+        totalXP += parseInt(firstCard.dataset.xp, 10);
+
+        matchesDisplay.textContent = matches;
+        xpDisplay.textContent = totalXP;
+        flippedCards = [];
+
+        if (matches === skills.length) {
+          winSummary.textContent = `You finished in ${moves} moves and earned ${totalXP} XP!`;
+          winBanner.classList.add("show");
+        }
+      } else {
+        lockBoard = true;
+        setTimeout(() => {
+          firstCard.classList.remove("flipped");
+          secondCard.classList.remove("flipped");
+          flippedCards = [];
+          lockBoard = false;
+        }, 850);
+      }
+    }
+
+    // Prevent default form submission and stop the page from reloading
+    scoreForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const username = playerNameInput.value.trim();
+      if (!username) return;
+
+      const listItem = document.createElement("li");
+      listItem.innerHTML = `<span>🌸 ${username}</span><span>${totalXP} XP (${moves} moves)</span>`;
+      leaderboard.prepend(listItem);
+
+      playerNameInput.value = "";
+    });
+
+    restartBtn.addEventListener("click", initGame);
+
+    initGame();
+  </script>
+</body>
+</html>
